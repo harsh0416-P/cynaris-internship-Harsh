@@ -1,0 +1,8 @@
+type,listing_count,avg_days_on_market,min_days,max_days
+4BHK,93,190.08,1,363
+1BHK,89,188.3,8,362
+Commercial,90,187.64,2,362
+Plot,79,183.04,1,360
+2BHK,79,179.56,6,363
+3BHK,77,178.88,2,362
+Villa,93,177.17,1,365

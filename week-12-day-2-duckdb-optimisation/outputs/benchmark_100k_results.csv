@@ -1,0 +1,4 @@
+Query,Pandas_ms,DuckDB_ms,Speedup,Faster_engine
+City aggregation,7.4591,6.0247,1.24,DuckDB
+Property aggregation,5.5235,5.2206,1.06,DuckDB
+Transaction aggregation,8.5063,7.4561,1.14,DuckDB
