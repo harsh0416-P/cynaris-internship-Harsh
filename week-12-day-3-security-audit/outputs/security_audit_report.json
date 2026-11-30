@@ -1,0 +1,19 @@
+{
+    "audit_name": "Indian Business Data Platform Security Audit",
+    "generated_at_utc": "2026-11-30T03:31:50.783100+00:00",
+    "scope": [
+        "Dataset structure and basic integrity",
+        "Potential PII column names",
+        "Credential patterns in selected source/config files",
+        "Environment-file Git ignore protection",
+        "Output-directory accessibility"
+    ],
+    "finding_count": 0,
+    "findings": [],
+    "limitations": [
+        "This is a static, local security audit.",
+        "Credential pattern matching can produce false positives.",
+        "Environment-file contents are never read.",
+        "This audit does not replace penetration testing or a complete infrastructure security assessment."
+    ]
+}
