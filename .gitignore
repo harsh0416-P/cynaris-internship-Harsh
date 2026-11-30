@@ -1,4 +1,3 @@
-
 # Python cache
 __pycache__/
 *.py[cod]
@@ -8,7 +7,7 @@ __pycache__/
 venv/
 venv-1/
 
-# Environment variables and secrets
+# Sensitive environment files
 .env
 .env.*
 !.env.example
