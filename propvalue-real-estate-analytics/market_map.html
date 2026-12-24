@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PropValue | Micro-market comparison</title>
+<style>
+:root{color-scheme:light;--ink:#163848;--muted:#607986;--line:#d8e5e8}*{box-sizing:border-box}body{margin:0;font:15px system-ui;background:#f0f5f6;color:var(--ink)}header{padding:24px max(5vw,20px);background:#0d394a;color:white}header h1{margin:0 0 6px;font-size:28px}header p{margin:0;color:#c4e5e6}main{max-width:1100px;margin:auto;padding:20px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}button,select{font:inherit;background:white;border:1px solid #a9bdc3;border-radius:8px;padding:8px 12px;color:var(--ink);cursor:pointer}button:focus-visible,select:focus-visible{outline:3px solid #087f8a}section{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-top:16px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:16px}h2{font-size:17px;margin:0 0 10px}svg{width:100%;height:auto;display:block}svg .marker{cursor:pointer}svg .marker:focus{outline:2px solid #087f8a}.metric{font-size:24px;font-weight:750;margin:2px 0 12px}.caption{color:var(--muted);font-size:12px}.tag{font-weight:700}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:10px 5px;text-align:right;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}footer{margin-top:16px;font-size:12px;color:var(--muted)}@media(max-width:700px){section{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>PropValue | Three-market intelligence</h1><p>Aggregate synthetic observations · Pune micro-markets · Dec 2023–Nov 2026</p></header>
+<main><div class="row"><label for="market">Micro-market</label><select id="market"><option value="All">All markets</option><option>Baner</option><option>Kharadi</option><option>Wakad</option></select><button id="plus">Zoom +</button><button id="minus">Zoom −</button><button id="reset">Reset</button></div>
+<section><article class="card"><h2>Micro-market coordinate map</h2><p class="caption">Select a marker to inspect that market. Geographic coordinates only; no street basemap.</p><svg id="map" viewBox="0 0 620 340" role="img" aria-label="Latitude and longitude map showing the three synthetic micro-market centers"></svg></article>
+<article class="card"><h2 id="marketTitle">All three markets</h2><div class="caption">Synthetic transactions</div><div class="metric" id="count"></div><div class="caption">Historical median price per sq ft</div><div class="metric" id="rate"></div><div class="caption">Held-out trend MAPE</div><div class="metric" id="mape"></div><table><thead><tr><th>Market</th><th>Count</th><th>Median rate</th></tr></thead><tbody id="table"></tbody></table></article></section>
+<footer>Source: cleaned reference CSV and published aggregate charts, no raw transactions. Data is fictional; not an appraisal or market quotation. The mentor package includes the full offline transaction dashboard.</footer>
+</main>
+<script>
+const markets=[
+{name:'Baner',lat:18.559,lon:73.787,count:1477,rate:10719,mape:1.49,color:'#087f8a'},
+{name:'Kharadi',lat:18.551,lon:73.944,count:1504,rate:9517,mape:.73,color:'#e67700'},
+{name:'Wakad',lat:18.598,lon:73.762,count:1519,rate:8850,mape:1.82,color:'#7950a0'}
+];
+let zoom=1;const el=id=>document.getElementById(id),ns='http://www.w3.org/2000/svg',fmt=v=>v.toLocaleString('en-IN');
+function add(parent,tag,attrs,text){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text)n.textContent=text;parent.appendChild(n);return n}
+function select(name){el('market').value=name;render()}
+function render(){const name=el('market').value,chosen=markets.filter(m=>name==='All'||name===m.name),map=el('map');map.replaceChildren();const x=lon=>310+(lon-73.85)*1900*zoom,y=lat=>170-(lat-18.575)*2600*zoom;add(map,'rect',{x:0,y:0,width:620,height:340,rx:10,fill:'#edf6f5'});
+for(let lon=73.74;lon<73.99;lon+=.05){add(map,'line',{x1:x(lon),x2:x(lon),y1:12,y2:315,stroke:'#c2d7d8'});add(map,'text',{x:x(lon),y:332,'text-anchor':'middle','font-size':11,fill:'#607986'},lon.toFixed(2)+'°E')}
+for(let lat=18.53;lat<18.63;lat+=.02){add(map,'line',{x1:45,x2:605,y1:y(lat),y2:y(lat),stroke:'#c2d7d8'});add(map,'text',{x:42,y:y(lat)+4,'text-anchor':'end','font-size':10,fill:'#607986'},lat.toFixed(2)+'°N')}
+for(const m of markets){const g=add(map,'g',{class:'marker',tabindex:0,role:'button','aria-label':'Select '+m.name,opacity:name==='All'||name===m.name?1:.3});add(g,'circle',{cx:x(m.lon),cy:y(m.lat),r:10,stroke:'white','stroke-width':2,fill:m.color});add(g,'text',{x:x(m.lon)+15,y:y(m.lat)-12,'font-weight':700,'font-size':14,fill:'#163848'},m.name);add(g,'title',{},m.name+': '+fmt(m.count)+' transactions, INR '+fmt(m.rate)+'/sq ft');g.addEventListener('click',()=>select(m.name));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(m.name)}})}
+el('marketTitle').textContent=name==='All'?'All three markets':name;el('count').textContent=fmt(chosen.reduce((s,m)=>s+m.count,0));el('rate').textContent=name==='All'?'See individual markets':'INR '+fmt(chosen[0].rate);el('mape').textContent=name==='All'?'1.35% pooled':chosen[0].mape.toFixed(2)+'%';el('table').replaceChildren();for(const m of chosen){const tr=document.createElement('tr');for(const v of [m.name,fmt(m.count),fmt(m.rate)]){const td=document.createElement('td');td.textContent=v;tr.appendChild(td)}el('table').appendChild(tr)}}
+el('market').onchange=render;el('plus').onclick=()=>{zoom=Math.min(1.35,zoom*1.15);render()};el('minus').onclick=()=>{zoom=Math.max(.7,zoom/1.15);render()};el('reset').onclick=()=>{zoom=1;select('All')};render();
+</script>
+</body></html>
